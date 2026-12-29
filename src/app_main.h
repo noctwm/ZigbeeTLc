@@ -277,7 +277,9 @@ extern const af_simple_descriptor_t sensorDevice_simpleDesc2;
 extern zcl_MoistureAttr_t g_zcl_MoistureAttrs;
 #endif
 
-// extern zcl_iasZoneAttr_t g_zcl_iasZoneAttrs;
+#ifdef ZCL_IAS_ZONE
+extern zcl_iasZoneAttr_t g_zcl_iasZoneAttrs;
+#endif
 extern zcl_pollCtrlAttr_t g_zcl_pollCtrlAttrs;
 
 #define zcl_iasZoneAttrGet()	&g_zcl_iasZoneAttrs

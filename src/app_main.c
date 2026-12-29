@@ -26,6 +26,7 @@
 #include "lcd.h"
 #include "reporting.h"
 #include "ext_ota.h"
+#include "door_sensor.h"
 //#include "zcl_thermostat_ui_cfg.h"
 #if USE_BLE
 #include "ble_cfg.h"
@@ -382,6 +383,9 @@ void app_task(void)
 #if USE_SENSOR_RC2417
 	rc2417_task();
 #endif
+#if DOOR_CONTACT_SENSOR
+	door_sensor_task();
+#endif
 	if(bdb_isIdle()) {
 		// report handler
 		if(zb_isDeviceJoinedNwk()) {
@@ -403,6 +407,9 @@ void app_task(void)
 			rep_uptime_sec = g_sensorAppCtx.reportUpSec;
 			if(rep_uptime_sec || g_sensorAppCtx.reportFlg) {
 				g_sensorAppCtx.reportUpSec = 0;
+#if DOOR_CONTACT_SENSOR
+				door_sensor_periodic_report(rep_uptime_sec);
+#endif
 				if(app_chk_report(rep_uptime_sec) == ZCL_STA_SUCCESS)
 					g_sensorAppCtx.reportFlg = 0;
 				else
@@ -443,6 +450,9 @@ void app_task(void)
 					g_sensorAppCtx.timerTaskEvt = TL_ZB_TIMER_SCHEDULE(sensors_timer_cb, NULL, SENSORS_TIMER_MS);
 			}
 			sws_buffer_flush();
+#if DOOR_CONTACT_SENSOR
+			door_sensor_prepare_sleep();
+#endif
 #if USE_SENSOR_RC2417
 			if(!rc2417_busy())	// radar configuration running: stay awake
 #endif
@@ -491,6 +501,24 @@ u16 bdb_findBindClusterList[] =
  *  @brief Definition for BDB finding and binding cluster number
  */
 #define FIND_AND_BIND_CLUSTER_NUM		(sizeof(bdb_findBindClusterList)/sizeof(bdb_findBindClusterList[0]))
+#endif
+
+#if DOOR_SENSOR_DEBUG
+static void app_rx_dbg_handler(void *pData)
+{
+	if(!g_sensorAppCtx.timerLedEvt)
+		light_blink_start(1, DEBUG_BLINK_ON_MS, DEBUG_BLINK_OFF_MS);
+	zcl_rx_handler(pData);
+}
+
+static void app_cnf_dbg_cb(void *arg)
+{
+	if(!g_sensorAppCtx.timerLedEvt)
+		light_blink_start(1, DEBUG_BLINK_ON_MS, DEBUG_BLINK_OFF_MS);
+#if USE_RETRY_ONOFF
+	afTestOnOffCb(arg);
+#endif
+}
 #endif
 
 /*********************************************************************
@@ -565,7 +593,11 @@ void user_app_init(void)
 	zcl_init(sensorDevice_zclProcessIncomingMsg);
 
 	/* Register endPoint */
+#if DOOR_SENSOR_DEBUG
+	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, app_rx_dbg_handler, app_cnf_dbg_cb);
+#else
 	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, zcl_rx_handler, afTestOnOffCb);
+#endif
 #if (DEV_SERVICES & SERVICE_PLM)
 	af_endpointRegister(SENSOR_DEVICE_ENDPOINT2, (af_simple_descriptor_t *)&sensorDevice_simpleDesc2, zcl_rx_handler, NULL);
 #endif
@@ -586,8 +618,15 @@ void user_app_init(void)
 
     light_off();
 
+	if(pm_get_mcu_status() == MCU_STATUS_BOOT) {
+		light_blink_start(2, 150, 150);	// power-on only, deep-sleep wake is not signalled
+	}
+
 	// keys init
 	keys_init();
+#if DOOR_CONTACT_SENSOR
+	door_sensor_init();
+#endif
 
 	/* User's Task */
 #if ZBHCI_EN

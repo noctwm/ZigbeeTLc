@@ -157,11 +157,22 @@
 #include "board_th03_zbps.h"
 #elif BOARD == BOARD_KCTW1Z
 #include "board_kctw1z.h"
+#elif BOARD == BOARD_ZG102Z_V38
+#include "board_zg102z_v38.h"
 #else
 #error "Define BOARD!"
 #endif
 #else
 #error "Define BOARD!"
+#endif
+
+#ifndef DOOR_CONTACT_SENSOR
+#define DOOR_CONTACT_SENSOR		0
+#endif
+
+// Bench debug LED blinks for the door sensor board: 1 = radio traffic + power-on blinks
+#ifndef DOOR_SENSOR_DEBUG
+#define DOOR_SENSOR_DEBUG			0
 #endif
 
 #ifndef USE_TRIGGER

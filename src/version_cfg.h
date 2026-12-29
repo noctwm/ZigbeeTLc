@@ -113,7 +113,8 @@
 //65..69 Temporarily reserved
 //#define BOARD_ZG205Z				70 // HOBEIAN ZG-205Z/A (router), https://github.com/nielstron/zg205z-firmware, https://github.com/pvvx/pvvx.github.io/issues/48
 #define BOARD_ZG204ZS_V52			71 // ZigBee only, ZG-204ZS / ZG-204ZM PCB with radar UART PD7/PA0, LED PB4, button PD3 (https://github.com/pvvx/pvvx.github.io/issues/50)
-//#define BOARD_NEXT				72 // For new devices, use the number 72!
+#define BOARD_ZG102Z_V38			72 // Hobeian ZG-102Z v3.8 door/contact sensor, TLSR8253F512AT32, 2xAAA
+//#define BOARD_NEXT				73 // For new devices, use the number 73!
 
 /* Board define */
 #ifndef BOARD

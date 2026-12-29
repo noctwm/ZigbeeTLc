@@ -16,6 +16,7 @@
 #include "lcd.h"
 #include "app_ui.h"
 #include "reporting.h"
+#include "door_sensor.h"
 #include "zcl_thermostat_ui_cfg.h"
 #if USE_BLE
 #include "stack/ble/ble_8258/ble.h"
@@ -217,10 +218,17 @@ void task_keys(void) {
 			light_on();
 			g_sensorAppCtx.key_on_flag = 0xff;
 			g_sensorAppCtx.keyPressedTime = clock_time();
+#if DOOR_CONTACT_SENSOR
+			door_sensor_force_report();
+#endif
 			app_set_thb_report();
 #if !USE_BLE
 			if(zb_isDeviceJoinedNwk() && !g_sensorAppCtx.linkDown) {
+#if DOOR_CONTACT_SENSOR
+				app_fastPollWindow(DOOR_BUTTON_AWAKE_SEC*1000);
+#else
 				app_fastPollWindow(20*1000);
+#endif
 #ifdef ZCL_POLL_CTRL
 				sensorDevice_zclCheckInCmdSend();
 #endif

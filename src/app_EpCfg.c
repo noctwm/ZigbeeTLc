@@ -151,7 +151,11 @@ const u16 sensorDevice_outClusterList[] =
 const af_simple_descriptor_t sensorDevice_simpleDesc =
 {
 	HA_PROFILE_ID,                      	/* Application profile identifier */
+#if DOOR_CONTACT_SENSOR
+	HA_DEV_IAS_ZONE,                     /* Application device identifier */
+#else
 	HA_DEV_TEMPERATURE_SENSOR,              /* Application device identifier */
+#endif
 	SENSOR_DEVICE_ENDPOINT,         		/* Endpoint */
 	1,										/* Application device version */
 	0,										/* Reserved */
