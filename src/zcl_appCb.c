@@ -188,6 +188,15 @@ void sensorDevice_zclWriteReqCmd(u16 clusterId, zclWriteCmd_t *pWriteReqCmd)
 		}
 	} else
 #endif // ZCL_POLL_CTRL
+#ifdef ZCL_IAS_ZONE
+	if(clusterId == ZCL_CLUSTER_SS_IAS_ZONE) {
+		for(int i = 0; i < numAttr; i++) {
+			if(attr[i].attrID == ZCL_ATTRID_IAS_CIE_ADDR) {
+				zcl_iasZoneConfig_save(0);
+			}
+		}
+	} else
+#endif
 #ifdef ZCL_ON_OFF
 	if(clusterId == ZCL_CLUSTER_GEN_ON_OFF) {
 		zcl_onoffConfig_save(0);
@@ -540,6 +549,7 @@ static void sensorDevice_zclIasZoneEnrollRspCmdHandler(zoneEnrollRsp_t *pZoneEnr
 	if(pZoneEnrollRsp->code == ZONE_ENROLL_SUCC) {
 		g_zcl_iasZoneAttrs.zoneState = ZONE_STATE_ENROLLED;
 		g_zcl_iasZoneAttrs.zoneId = pZoneEnrollRsp->zoneId;
+		zcl_iasZoneConfig_save(0);
 	}
 }
 
@@ -589,6 +599,10 @@ static status_t sensorDevice_zclIasZoneInitTestModeCmdHandler(zoneInitTestMode_t
 status_t sensorDevice_iasZoneCb(zclIncomingAddrInfo_t *pAddrInfo, u8 cmdId, void *cmdPayload)
 {
 	status_t status = ZCL_STA_SUCCESS;
+
+#if DOOR_SENSOR_DEBUG
+	sws_printf("iasZoneCb: cmd %02x dir %02x ep %02x\n", cmdId, pAddrInfo->dirCluster, pAddrInfo->dstEp);
+#endif
 
 	if(pAddrInfo->dstEp == SENSOR_DEVICE_ENDPOINT){
 		if(pAddrInfo->dirCluster == ZCL_FRAME_CLIENT_SERVER_DIR){

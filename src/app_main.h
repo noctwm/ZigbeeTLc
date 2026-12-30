@@ -278,7 +278,31 @@ extern zcl_MoistureAttr_t g_zcl_MoistureAttrs;
 #endif
 
 #ifdef ZCL_IAS_ZONE
+/**
+ *  @brief Defined for IAS Zone cluster attributes
+ *  Layout follows the SDK cluster attribute table (see SDK_z/apps/sampleContactSensor).
+ */
+typedef struct {
+	u8 zoneState;
+	u16 zoneType;
+	u16 zoneStatus;
+	extAddr_t iasCieAddr;
+	u8 zoneId;
+} zcl_iasZoneAttr_t;
+
 extern zcl_iasZoneAttr_t g_zcl_iasZoneAttrs;
+
+/**
+ *  @brief NV-persisted part of the IAS Zone enrollment (see zcl_iasZoneConfig_save)
+ */
+typedef struct {
+	extAddr_t iasCieAddr;
+	u8 zoneId;
+	u8 zoneState;
+} zcl_nv_iasZone_t;
+
+extern zcl_nv_iasZone_t zcl_nv_iasZone;
+void zcl_iasZoneConfig_save(int init);
 #endif
 extern zcl_pollCtrlAttr_t g_zcl_pollCtrlAttrs;
 

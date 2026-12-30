@@ -510,16 +510,22 @@ static void app_rx_dbg_handler(void *pData)
 		light_blink_start(1, DEBUG_BLINK_ON_MS, DEBUG_BLINK_OFF_MS);
 	zcl_rx_handler(pData);
 }
+#endif
 
-static void app_cnf_dbg_cb(void *arg)
+// APS data confirm for the sensor endpoint: IAS Zone resend, then genOnOff retry
+static void app_zcl_dataCnfCb(void *arg)
 {
-	if(!g_sensorAppCtx.timerLedEvt)
-		light_blink_start(1, DEBUG_BLINK_ON_MS, DEBUG_BLINK_OFF_MS);
+#if DOOR_CONTACT_SENSOR
+	door_sensor_aps_conf(arg);
+#endif
 #if USE_RETRY_ONOFF
 	afTestOnOffCb(arg);
 #endif
-}
+#if DOOR_SENSOR_DEBUG
+	if(!g_sensorAppCtx.timerLedEvt)
+		light_blink_start(1, DEBUG_BLINK_ON_MS, DEBUG_BLINK_OFF_MS);
 #endif
+}
 
 /*********************************************************************
  * @fn      user_app_init
@@ -536,6 +542,9 @@ void user_app_init(void)
 
 	sws_init();
 	sws_puts("Init..\n");
+#if DOOR_SENSOR_DEBUG
+	sws_printf("print %d bps\n", GPIO_BAUDRATE);
+#endif
 
 	/* Populate properties with compiled-in values */
 	// populate_sw_build();
@@ -594,9 +603,9 @@ void user_app_init(void)
 
 	/* Register endPoint */
 #if DOOR_SENSOR_DEBUG
-	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, app_rx_dbg_handler, app_cnf_dbg_cb);
+	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, app_rx_dbg_handler, app_zcl_dataCnfCb);
 #else
-	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, zcl_rx_handler, afTestOnOffCb);
+	af_endpointRegister(SENSOR_DEVICE_ENDPOINT, (af_simple_descriptor_t *)&sensorDevice_simpleDesc, zcl_rx_handler, app_zcl_dataCnfCb);
 #endif
 #if (DEV_SERVICES & SERVICE_PLM)
 	af_endpointRegister(SENSOR_DEVICE_ENDPOINT2, (af_simple_descriptor_t *)&sensorDevice_simpleDesc2, zcl_rx_handler, NULL);
@@ -796,5 +805,10 @@ void user_init(bool isRetention)
 	} else {
 		/* Re-config phy when system recovery from deep sleep with retention */
 		mac_phyReconfig();
+#if USE_PRINTF
+		/* drv_platform_init() -> gpio_init() re-applies the SDK pin defaults on
+		 * every wake, so hand the print pin back to the GPIO block. */
+		sws_init();
+#endif
 	}
 }

@@ -172,7 +172,16 @@
 
 // Bench debug LED blinks for the door sensor board: 1 = radio traffic + power-on blinks
 #ifndef DOOR_SENSOR_DEBUG
-#define DOOR_SENSOR_DEBUG			0
+#define DOOR_SENSOR_DEBUG			1
+#endif
+
+// Debug blink timing, ms
+#ifndef DEBUG_BLINK_ON_MS
+#define DEBUG_BLINK_ON_MS			30
+#endif
+
+#ifndef DEBUG_BLINK_OFF_MS
+#define DEBUG_BLINK_OFF_MS			100
 #endif
 
 #ifndef USE_TRIGGER
@@ -183,7 +192,7 @@
  * Battery & RF Power
  */
 #ifndef USE_BATTERY
-#define USE_BATTERY 	BATTERY_CR2032
+#define USE_BATTERY 	BATTERY_2AAA
 #endif
 
 /* PA */
@@ -305,7 +314,8 @@ typedef enum{
 	NV_ITEM_APP_ILLUMI_CFG,
 	NV_ITEM_APP_TRIGGER_UI_CFG,
 	NV_ITEM_APP_ONOFF_CFG,
-	NV_ITEM_APP_DHUM_CFG
+	NV_ITEM_APP_DHUM_CFG,
+	NV_ITEM_APP_IAS_CFG
 } nv_item_app_t;
 
 /**********************************************************************

@@ -292,6 +292,8 @@ zcl_iasZoneAttr_t g_zcl_iasZoneAttrs =
 	.zoneId 		= ZCL_ZONE_ID_INVALID,
 };
 
+zcl_nv_iasZone_t zcl_nv_iasZone;
+
 const zclAttrInfo_t iasZone_attrTbl[] =
 {
 	{ ZCL_ATTRID_ZONE_STATE,   ZCL_DATA_TYPE_ENUM8,     ACCESS_CONTROL_READ,  						(u8*)&g_zcl_iasZoneAttrs.zoneState },
@@ -1061,6 +1063,43 @@ void zcl_onoffConfig_save(int init) {
 }
 #endif
 
+#ifdef ZCL_IAS_ZONE
+/*********************************************************************
+ * @fn      zcl_iasZoneConfig_save
+ *
+ * @brief   Save / restore the IAS Zone enrollment (CIE address, zone id, zone state).
+ *          Written to NV only when the stored value differs from the active one.
+ *
+ * @param   init - 1: restore from NV, 0: save current value to NV
+ *
+ * @return  None
+ */
+void zcl_iasZoneConfig_save(int init) {
+	if(nv_flashReadNew(1, NV_MODULE_APP,  NV_ITEM_APP_IAS_CFG, sizeof(zcl_nv_iasZone), (u8 *)&zcl_nv_iasZone) != NV_SUCC) {
+		if(init) {
+			return; // nothing stored yet: keep the compiled defaults
+		}
+		// nothing stored yet: compare against the not enrolled defaults
+		memset(&zcl_nv_iasZone, 0, sizeof(zcl_nv_iasZone));
+		zcl_nv_iasZone.zoneId = ZCL_ZONE_ID_INVALID;
+		zcl_nv_iasZone.zoneState = ZONE_STATE_NOT_ENROLLED;
+	}
+	if(init) {
+		memcpy(g_zcl_iasZoneAttrs.iasCieAddr, zcl_nv_iasZone.iasCieAddr, sizeof(extAddr_t));
+		g_zcl_iasZoneAttrs.zoneId = zcl_nv_iasZone.zoneId;
+		g_zcl_iasZoneAttrs.zoneState = zcl_nv_iasZone.zoneState;
+	} else if(memcmp(g_zcl_iasZoneAttrs.iasCieAddr, zcl_nv_iasZone.iasCieAddr, sizeof(extAddr_t)) != 0
+			|| g_zcl_iasZoneAttrs.zoneId != zcl_nv_iasZone.zoneId
+			|| g_zcl_iasZoneAttrs.zoneState != zcl_nv_iasZone.zoneState) {
+		memcpy(zcl_nv_iasZone.iasCieAddr, g_zcl_iasZoneAttrs.iasCieAddr, sizeof(extAddr_t));
+		zcl_nv_iasZone.zoneId = g_zcl_iasZoneAttrs.zoneId;
+		zcl_nv_iasZone.zoneState = g_zcl_iasZoneAttrs.zoneState;
+		nv_flashWriteNew(1, NV_MODULE_APP,  NV_ITEM_APP_IAS_CFG, sizeof(zcl_nv_iasZone), (u8 *)&zcl_nv_iasZone);
+		sws_puts("NV: IasZone saved\n");
+	}
+}
+#endif // ZCL_IAS_ZONE
+
 /*********************************************************************
  * @fn      init_nv_app
  *
@@ -1099,6 +1138,9 @@ void init_nv_app(void) {
 #endif
 #ifdef ZCL_DIHUMIDIFICATION_CONTROL
 	zcl_dhumConfig_save(1);
+#endif
+#ifdef ZCL_IAS_ZONE
+	zcl_iasZoneConfig_save(1);
 #endif
 #ifdef ZCL_THERMOSTAT_UI_CFG
 	nv_flashWriteNew(1, NV_MODULE_APP,  NV_ITEM_APP_THERMOSTAT_UI_CFG, sizeof(zcl_nv_thermostatUiCfg), (u8*)&zcl_nv_thermostatUiCfg);

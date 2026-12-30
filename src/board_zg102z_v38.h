@@ -17,8 +17,6 @@
 #ifndef DOOR_SENSOR_DEBUG
 #define DOOR_SENSOR_DEBUG           1
 #endif
-#define DEBUG_BLINK_ON_MS           30
-#define DEBUG_BLINK_OFF_MS          100
 
 #define DOOR_CONTACT_SENSOR     1
 #define ZCL_IAS_ZONE_SUPPORT    1
@@ -46,7 +44,7 @@
 #define PC1_FUNC                AS_GPIO
 #define PC1_OUTPUT_ENABLE       0
 #define PC1_INPUT_ENABLE        1
-#define PULL_WAKEUP_SRC_PC1     PM_PIN_PULLUP_10K
+#define PULL_WAKEUP_SRC_PC1     PM_PIN_UP_DOWN_FLOAT // no internal resistor: PCB has an external 1M pull-up on PC1
 
 // Button: PB6, active low, one side to GND.
 #define BUTTON1                 GPIO_PB6
@@ -87,8 +85,14 @@
     #error please configurate uart PIN!!!!!!
 #endif
 
+// DEBUG
 #if UART_PRINTF_MODE
-    #define DEBUG_INFO_TX_PIN   GPIO_SWS
+	#define	DEBUG_INFO_TX_PIN	    GPIO_SWS //print
+#endif
+
+// PA7, shared with the SWS pad on TLSR825x (SDK_z/platform/chip_8258/gpio.h:51).
+#ifndef DEBUG_INFO_TX_PIN
+    #define DEBUG_INFO_TX_PIN       GPIO_SWS
 #endif
 
 #define init_sensor()

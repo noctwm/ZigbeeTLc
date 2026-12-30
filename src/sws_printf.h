@@ -9,7 +9,7 @@
 #ifndef _INC_SWS_PRINTF_H
 #define _INC_SWS_PRINTF_H
 
-//#define GPIO_PRINTF_MODE	1
+#define GPIO_PRINTF_MODE	0
 //#define SWS_PRINTF_MODE	1
 
 #define USE_PRINTF (SWS_PRINTF_MODE || GPIO_PRINTF_MODE)
@@ -57,7 +57,9 @@ void sws_buffer_flush(void);
 
 #else // if GPIO_PRINTF_MODE
 
-#define GPIO_BAUDRATE	1000000 //1M
+#ifndef GPIO_BAUDRATE
+#define GPIO_BAUDRATE	460800 //measured on air ~400000, set the PC terminal to 400000
+#endif
 
 #define sws_ready()
 #define sws_buffer_flush()
